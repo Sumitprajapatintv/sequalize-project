@@ -22,7 +22,7 @@ async function connectToDatabase() {
     // Define all models first, then sync once
     db.User = require("./user")(sequelize, DataTypes);
     db.contact = require("./contacts")(sequelize, DataTypes);
-    await db.sequelize.sync();
+    await db.sequelize.sync({alter: true  });
 
     console.log('SQL Connection has been established successfully.');
   } catch (error) {

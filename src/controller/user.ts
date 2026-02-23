@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { db } from "../model/index";
-
+import { Sequelize } from "sequelize";
 function ensureUserModel(res: Response) {
     if (!db.User) {
         res
@@ -12,12 +12,12 @@ function ensureUserModel(res: Response) {
 }
 
 const createUser = async (req: Request, res: Response) => {
-    const { firstName, lastName, email } = req.body;
+    const { firstName, lastName, email,password } = req.body;
 
     try {
         if (!ensureUserModel(res)) return;
 
-        const user = await db.User.create({ firstName, lastName, email });
+        const user = await db.User.create({ firstName, lastName, email ,password});
         return res.status(201).json({ message: "User created successfully", user });
     } catch (error) {
         console.log(error);
@@ -25,14 +25,35 @@ const createUser = async (req: Request, res: Response) => {
     }
 };
 
-const getUsers = async (req: Request, res: Response) => {
+const bulkCreate = async (req: Request, res: Response) => {
+    const data= req?.body;
+
     try {
-        if (!ensureUserModel(res)) return;
-        const users = await db.User.findAll();
-        return res.status(200).json({ users });
+        // if (!ensureUserModel(res)) return;
+
+        const user = await db.User.bulkCreate(data);
+        console.log(user)
+        return res.status(201).json({ message: "User created successfully", user });
     } catch (error) {
         console.log(error);
         return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+const getUsers = async (req: Request, res: Response) => {
+    try {
+        if (!ensureUserModel(res)) return;
+        const users = await db.User.findAll({
+            where:{
+                id:2,
+                firstName:'Sumit'
+            }
+        });
+        return res.status(200).json({ users });
+    } catch (error:any) {
+        console.log(error);
+        return res.status(500).json({ message: error.message} as any);
     }
 };
 
@@ -88,4 +109,4 @@ const deleteUser = async (req: Request, res: Response) => {
     }
 };
 
-export { createUser, getUsers ,updateUser,deleteUser};
+export { createUser, getUsers ,updateUser,deleteUser,bulkCreate};
